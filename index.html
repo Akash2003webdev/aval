@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>For You ❤️</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* --- MODERN CSS VARIABLES & RESET --- */
+      :root {
+        --primary: #ff4d8d;
+        --secondary: #ff8fa3;
+        --bg-dark: #0f0c29;
+        --bg-gradient: linear-gradient(
+          135deg,
+          #0f0c29 0%,
+          #302b63 50%,
+          #24243e 100%
+        );
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", sans-serif;
+        background: var(--bg-gradient);
+        color: white;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* --- FLOATING BACKGROUND HEARTS --- */
+      .bg-hearts {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .floating-heart {
+        position: absolute;
+        bottom: -50px;
+        color: rgba(255, 77, 141, 0.3);
+        font-size: 20px;
+        animation: floatUp 15s linear infinite;
+      }
+
+      @keyframes floatUp {
+        0% {
+          transform: translateY(0) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.5;
+        }
+        90% {
+          opacity: 0.5;
+        }
+        100% {
+          transform: translateY(-120vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      /* --- APP CONTAINER --- */
+      .app-container {
+        width: 100%;
+        max-width: 450px; /* Mobile width constraint on desktop */
+        height: 100%;
+        position: relative;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* --- SCREENS --- */
+      .screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        transform: scale(0.95);
+        padding: 30px;
+        text-align: center;
+      }
+
+      .screen.active {
+        opacity: 1;
+        pointer-events: all;
+        transform: scale(1);
+      }
+
+      /* --- TYPOGRAPHY --- */
+      h1,
+      h2 {
+        font-weight: 700;
+        margin: 0 0 10px 0;
+        background: linear-gradient(to bottom right, #fff, #ffc1e3);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 4px 15px rgba(255, 77, 141, 0.3);
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 1.8rem;
+      }
+
+      .subtitle {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 40px;
+        font-weight: 300;
+      }
+
+      /* --- SCREEN 1: GLOWING BUTTON --- */
+      .hold-container {
+        position: relative;
+        width: 160px;
+        height: 160px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.02);
+        box-shadow: 0 0 30px rgba(255, 77, 141, 0.1);
+      }
+
+      .heart-btn {
+        font-size: 4rem;
+        z-index: 2;
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: heartBeat 1.5s infinite;
+      }
+
+      .hold-container:active .heart-btn {
+        transform: scale(0.8);
+        animation: none;
+      }
+
+      .progress-ring {
+        position: absolute;
+        transform: rotate(-90deg);
+      }
+
+      .progress-circle {
+        transition: stroke-dashoffset 0.1s linear;
+        stroke: var(--primary);
+        filter: drop-shadow(0 0 10px var(--primary));
+      }
+
+      @keyframes heartBeat {
+        0% {
+          transform: scale(1);
+        }
+        15% {
+          transform: scale(1.15);
+        }
+        30% {
+          transform: scale(1);
+        }
+        45% {
+          transform: scale(1.15);
+        }
+        60% {
+          transform: scale(1);
+        }
+      }
+
+      /* --- SCREEN 2: MODERN CARDS --- */
+      .card-stack {
+        position: relative;
+        width: 240px;
+        height: 320px;
+        margin-top: 20px;
+      }
+
+      .glass-card {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: white;
+        box-shadow: var(--shadow);
+        transition: transform 0.6s ease, opacity 0.5s;
+        cursor: pointer;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .gc-1 {
+        background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        color: #333;
+        transform: rotate(-4deg);
+        z-index: 4;
+      }
+      .gc-2 {
+        background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+        color: white;
+        transform: rotate(3deg);
+        z-index: 3;
+      }
+      .gc-3 {
+        background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        color: #333;
+        transform: rotate(-2deg);
+        z-index: 2;
+      }
+      .gc-4 {
+        background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+        color: #333;
+        transform: rotate(2deg);
+        z-index: 1;
+      }
+
+      .gift-btn {
+        font-size: 5rem;
+        display: none;
+        cursor: pointer;
+        filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+        animation: bounce 2s infinite;
+      }
+
+      /* --- SCREEN 3: GOLDEN TICKET --- */
+      .ticket-wrapper {
+        perspective: 1000px;
+        transform: scale(0);
+        transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .ticket-wrapper.show {
+        transform: scale(1);
+      }
+
+      .golden-ticket {
+        background: linear-gradient(45deg, #ffd700, #fdb931, #ffd700);
+        padding: 40px 30px;
+        border-radius: 20px;
+        color: #4a3b00;
+        width: 320px;
+        text-align: center;
+        box-shadow: 0 0 50px rgba(255, 215, 0, 0.3);
+        border: 2px solid #fff;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Shiny reflection effect */
+      .golden-ticket::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.4),
+          transparent
+        );
+        animation: shine 3s infinite;
+      }
+
+      .ticket-btn {
+        background: #4a3b00;
+        color: #ffd700;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: bold;
+        font-size: 1rem;
+        margin-top: 20px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        position: relative;
+        z-index: 2;
+      }
+
+      @keyframes shine {
+        0% {
+          left: -100%;
+        }
+        20% {
+          left: 100%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+
+      /* --- SCREEN 4: GALLERY --- */
+      .polaroid {
+        background: white;
+        padding: 15px 15px 50px 15px;
+        border-radius: 4px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        transform: rotate(-2deg);
+        transition: all 0.5s ease;
+        width: 100%;
+        max-width: 300px;
+        cursor: pointer;
+      }
+
+      .polaroid:active {
+        transform: scale(1.05) rotate(0deg);
+      }
+
+      .polaroid img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        background: #eee;
+        border-radius: 2px;
+      }
+
+      /* --- SCREEN 5: LETTER --- */
+      .letter-card {
+        width: 320px;
+        height: 450px;
+        perspective: 1500px;
+        cursor: pointer;
+      }
+
+      .letter-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        transform-style: preserve-3d;
+      }
+
+      .letter-card.open .letter-inner {
+        transform: rotateY(180deg);
+      }
+
+      .letter-front,
+      .letter-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 30px;
+        box-shadow: var(--shadow);
+      }
+
+      .letter-front {
+        background: linear-gradient(135deg, #ffffff 0%, #fff0f5 100%);
+        color: #333;
+        border: 8px solid #ff4d8d;
+      }
+
+      .letter-back {
+        background: rgba(255, 255, 255, 0.95);
+        color: #333;
+        transform: rotateY(180deg);
+        text-align: left;
+        align-items: flex-start;
+        overflow-y: auto;
+        border: 1px solid #ffccd5;
+      }
+
+      .highlight {
+        color: var(--primary);
+        font-weight: bold;
+      }
+
+      /* --- UTILS --- */
+      .bounce {
+        animation: bounce 2s infinite;
+      }
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      #confetti-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 99;
+      }
+
+      /* Mobile Adjustments */
+      @media (max-width: 400px) {
+        h1 {
+          font-size: 2rem;
+        }
+        .card-stack {
+          width: 90%;
+        }
+        .golden-ticket {
+          width: 95%;
+        }
+        .letter-card {
+          width: 90%;
+          height: 400px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-hearts" id="bg-hearts"></div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-container">
+      <div id="screen-1" class="screen active">
+        <h1>A Surprise<br />For You</h1>
+        <p class="subtitle">Before this year begins...</p>
+
+        <div class="hold-container" id="hold-btn">
+          <svg class="progress-ring" width="160" height="160">
+            <circle
+              class="progress-circle"
+              stroke="rgba(255,255,255,0.1)"
+              stroke-width="6"
+              fill="transparent"
+              r="70"
+              cx="80"
+              cy="80"
+            />
+            <circle
+              class="progress-circle"
+              id="progress-indicator"
+              stroke="#ff4d8d"
+              stroke-width="6"
+              fill="transparent"
+              r="70"
+              cx="80"
+              cy="80"
+              stroke-dasharray="439.8"
+              stroke-dashoffset="439.8"
+              stroke-linecap="round"
+            />
+          </svg>
+          <div class="heart-btn">❤️</div>
+        </div>
+        <p
+          style="margin-top: 20px; font-size: 0.9rem; opacity: 0.6"
+          class="bounce"
+        >
+          Hold to open
+        </p>
+      </div>
+
+      <div id="screen-2" class="screen">
+        <h2>Clear the way</h2>
+        <p class="subtitle">Tap to remove the bad vibes</p>
+
+        <div class="card-stack">
+          <div class="gift-btn" id="final-gift" onclick="nextScreen(3)">🎁</div>
+
+          <div class="glass-card gc-1" onclick="flyAway(this)">Stress 😫</div>
+          <div class="glass-card gc-2" onclick="flyAway(this)">
+            Overthinking 🧠
+          </div>
+          <div class="glass-card gc-3" onclick="flyAway(this)">Doubts 🤔</div>
+          <div class="glass-card gc-4" onclick="flyAway(this)">Bad Days ⛈️</div>
+        </div>
+      </div>
+
+      <div id="screen-3" class="screen">
+        <div class="ticket-wrapper" id="ticket-wrapper">
+          <div class="golden-ticket">
+            <div style="font-size: 3rem; margin-bottom: 10px">🎟️</div>
+            <h2
+              style="
+                color: #4a3b00;
+                font-size: 1.8rem;
+                text-shadow: none;
+                margin-bottom: 5px;
+              "
+            >
+              Kunthanii
+            </h2>
+            <p
+              style="
+                font-size: 0.8rem;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+              "
+            >
+              Miss You 🥲
+            </p>
+            <div
+              style="
+                border-top: 2px dashed #4a3b00;
+                margin: 20px 0;
+                opacity: 0.3;
+              "
+            ></div>
+            <p style="font-size: 1.3rem; font-weight: 700">
+              Enoda Unlimited Love,<br />Hugs & Support Ellam unaku than
+            </p>
+            <button class="ticket-btn" onclick="nextScreen(4)">
+              CLAIM MY LOVE →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="screen-4" class="screen">
+        <h2>Our Moments</h2>
+        <p class="subtitle">Tap photo to see next</p>
+
+        <div class="polaroid" onclick="nextPhoto()">
+          <img id="gallery-img" src="./img/1.jpeg" alt="Memory" />
+          <p
+            id="gallery-caption"
+            style="
+              color: #444;
+              margin-top: 15px;
+              font-family: 'Indie Flower', cursive;
+              font-weight: bold;
+            "
+          >
+            Just the beginning ❤️
+          </p>
+        </div>
+      </div>
+
+      <div id="screen-5" class="screen">
+        <h2>Open Me :)</h2>
+        <div class="letter-card" onclick="this.classList.toggle('open')">
+          <div class="letter-inner">
+            <div class="letter-front">
+              <h1 style="color: #ff4d8d; font-size: 3.5rem; text-shadow: none">
+                2026
+              </h1>
+              <p style="color: #666">Tap to read letter</p>
+              <div style="font-size: 3rem; margin-top: 20px">💌</div>
+            </div>
+            <div class="letter-back">
+              <p style="font-size: 0.9rem; color: #888">
+                En arumai Kunthaniikku,
+              </p>
+              <h3 style="color: #ff4d8d; margin: 10px 0">
+                Advance Happy New Year!
+              </h3>
+              <p style="line-height: 1.6; font-size: 0.95rem">
+                five years aachu namma love panni enna vida unaku enna
+                <span class="highlight">Romba</span>, pidikkum nu theriyum .
+                intha varusam mattum illa na valapoora<span class="highlight"
+                  >Ella</span
+                >, varusamum <span class="highlight">Unkuda erukkanum</span>.
+              </p>
+              <br />
+              <p style="line-height: 1.6; font-size: 0.95rem">
+                ithukku mela evolo sanda pottalum unaku naan enaku nee nu
+                erukkanum Eruppeya
+              </p>
+              <p
+                style="
+                  margin-top: auto;
+                  width: 100%;
+                  text-align: right;
+                  font-weight: bold;
+                  color: #ff4d8d;
+                "
+              >
+                - Un Arasan 👑❤️
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* --- JAVASCRIPT --- */
+
+      // 1. Background Hearts Generator
+      function createHeart() {
+        const hearts = document.getElementById("bg-hearts");
+        const heart = document.createElement("div");
+        heart.classList.add("floating-heart");
+        heart.innerHTML = Math.random() > 0.5 ? "❤️" : "💖";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = Math.random() * 5 + 10 + "s"; // 10-15s float time
+        heart.style.fontSize = Math.random() * 20 + 10 + "px";
+        hearts.appendChild(heart);
+
+        setTimeout(() => {
+          heart.remove();
+        }, 15000);
+      }
+      setInterval(createHeart, 800);
+
+      // 2. Hold Logic
+      const holdBtn = document.getElementById("hold-btn");
+      const ring = document.getElementById("progress-indicator");
+      const radius = ring.r.baseVal.value;
+      const circumference = radius * 2 * Math.PI;
+
+      ring.style.strokeDasharray = `${circumference} ${circumference}`;
+      ring.style.strokeDashoffset = circumference;
+
+      let holdInterval;
+      let progress = 0;
+      let isHolding = false;
+
+      function startHold() {
+        isHolding = true;
+        holdBtn.style.transform = "scale(0.95)";
+        holdInterval = setInterval(() => {
+          progress += 3;
+          const offset = circumference - (progress / 100) * circumference;
+          ring.style.strokeDashoffset = offset;
+
+          if (progress >= 100) {
+            clearInterval(holdInterval);
+            nextScreen(2);
+          }
+        }, 30);
+      }
+
+      function endHold() {
+        isHolding = false;
+        clearInterval(holdInterval);
+        holdBtn.style.transform = "scale(1)";
+        progress = 0;
+        ring.style.transition = "stroke-dashoffset 0.5s";
+        ring.style.strokeDashoffset = circumference;
+        setTimeout(() => {
+          ring.style.transition = "stroke-dashoffset 0.1s linear";
+        }, 500);
+      }
+
+      holdBtn.addEventListener("mousedown", startHold);
+      holdBtn.addEventListener("mouseup", endHold);
+      holdBtn.addEventListener("mouseleave", endHold);
+      holdBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        startHold();
+      });
+      holdBtn.addEventListener("touchend", endHold);
+
+      // 3. Navigation
+      function nextScreen(num) {
+        document.querySelector(".screen.active").classList.remove("active");
+        document.getElementById(`screen-${num}`).classList.add("active");
+
+        if (num === 3) {
+          triggerConfetti();
+          setTimeout(() => {
+            document.getElementById("ticket-wrapper").classList.add("show");
+          }, 300);
+        }
+      }
+
+      // 4. Distraction Cards
+      let cardsGone = 0;
+      function flyAway(card) {
+        // Random direction throw
+        const x = Math.random() * 400 - 200;
+        const y = Math.random() * -400 - 200;
+        const r = Math.random() * 100 - 50;
+
+        card.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
+        card.style.opacity = "0";
+        cardsGone++;
+
+        if (cardsGone === 4) {
+          setTimeout(() => {
+            document.getElementById("final-gift").style.display = "block";
+          }, 600);
+        }
+      }
+
+      // 5. Gallery Logic
+      const photos = [
+        { src: "./img/1.jpeg", text: "lovers" },
+        { src: "./img/2.jpeg", text: "romantic lovers" },
+        { src: "./img/3.jpeg", text: "Forever" },
+      ];
+      let photoIdx = 0;
+
+      function nextPhoto() {
+        const img = document.getElementById("gallery-img");
+        const txt = document.getElementById("gallery-caption");
+
+        // Tilt animation
+        img.parentElement.style.transform = `rotate(${
+          Math.random() * 6 - 3
+        }deg) scale(0.95)`;
+        setTimeout(
+          () =>
+            (img.parentElement.style.transform = `rotate(${
+              Math.random() * 6 - 3
+            }deg) scale(1)`),
+          200
+        );
+
+        photoIdx++;
+        if (photoIdx < photos.length) {
+          img.style.opacity = 0;
+          setTimeout(() => {
+            img.src = photos[photoIdx].src;
+            txt.innerText = photos[photoIdx].text;
+            img.style.opacity = 1;
+          }, 300);
+        } else {
+          nextScreen(5);
+        }
+      }
+
+      // 6. Modern Confetti (Circles)
+      function triggerConfetti() {
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const colors = ["#ff4d8d", "#FFD700", "#ffffff", "#8fd3f4"];
+
+        for (let i = 0; i < 150; i++) {
+          particles.push({
+            x: window.innerWidth / 2,
+            y: window.innerHeight / 2,
+            v: { x: (Math.random() - 0.5) * 15, y: (Math.random() - 1) * 15 },
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: Math.random() * 8 + 2,
+          });
+        }
+
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles.forEach((p, index) => {
+            p.x += p.v.x;
+            p.y += p.v.y;
+            p.v.y += 0.3; // Gravity
+            p.v.x *= 0.96; // Friction
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+
+            if (p.y > canvas.height) particles.splice(index, 1);
+          });
+          if (particles.length > 0) requestAnimationFrame(animate);
+        }
+        animate();
+      }
+    </script>
+  </body>
+</html>
